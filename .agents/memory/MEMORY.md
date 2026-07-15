@@ -1,0 +1,3 @@
+- [Verify subagent completion claims](subagent-verification.md) — a subagent reported rewriting several frontend files that were actually untouched; always confirm via typecheck + direct file read, not summary text.
+    - [Fintech scam-pattern red flags](fintech-scam-patterns.md) — fabricated live activity feeds and profit not backed by real capital are Ponzi/HYIP mechanics; decline and ask for the legitimate version.
+    

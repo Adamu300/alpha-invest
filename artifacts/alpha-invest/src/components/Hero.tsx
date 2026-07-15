@@ -27,7 +27,7 @@ export function Hero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              Over $2 Billion in Assets Managed
+              Secure Naira Deposits via Paystack
             </div>
             
             <h1 className="text-5xl md:text-7xl font-extrabold text-secondary leading-[1.1] mb-6">
@@ -57,7 +57,7 @@ export function Hero() {
               </div>
               <div className="flex items-center gap-2">
                 <Lock className="w-5 h-5 text-primary" />
-                SIPC Protected
+                Paystack Secured
               </div>
             </div>
           </motion.div>
@@ -74,7 +74,7 @@ export function Hero() {
               <div className="flex justify-between items-center mb-8">
                 <div>
                   <p className="text-sm font-semibold text-muted-foreground mb-1">Total Balance</p>
-                  <h3 className="text-4xl font-bold text-secondary">$142,850.00</h3>
+                  <h3 className="text-4xl font-bold text-secondary">₦2,450,000</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
                   <TrendingUp className="w-6 h-6" />
@@ -134,7 +134,7 @@ export function Hero() {
               className="absolute -right-6 top-20 bg-white p-4 rounded-2xl shadow-xl border border-border z-30"
             >
               <p className="text-xs font-bold text-muted-foreground mb-1">Dividend Paid</p>
-              <p className="text-lg font-bold text-green-600">+$450.25</p>
+              <p className="text-lg font-bold text-green-600">+₦8,250</p>
             </motion.div>
 
             <motion.div 

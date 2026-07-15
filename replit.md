@@ -29,13 +29,18 @@ A Naira-denominated fintech investment web app: visitors land on a marketing hom
 - `artifacts/alpha-invest/src/lib/wallet.ts` — `useTransactions(uid)`, `createWithdrawal` (bank details + `MIN_WITHDRAWAL`), no client-side deposit function anymore
 - `artifacts/alpha-invest/src/lib/apiClient.ts` — calls into api-server (`initializeDeposit`, `verifyDeposit`, `runAccrualNow`), attaching the caller's Firebase ID token
 - `artifacts/alpha-invest/src/lib/referrals.ts` — referral code generation/lookup, `useReferralStats`
-- `artifacts/alpha-invest/src/lib/admin.ts` — `usePendingWithdrawals`, `approveWithdrawal`, `rejectWithdrawal`
-- `artifacts/alpha-invest/src/contexts/AuthContext.tsx` — `useAuth()`: signUp (now takes an optional referral code), signIn, adminSignIn, signOutUser, updateUserProfile
+- `artifacts/alpha-invest/src/lib/admin.ts` — `usePendingWithdrawals`, `approveWithdrawal`, `rejectWithdrawal` (both also write a notification), `useAllDeposits`, `useAllUsers`, `setUserRole`
+- `artifacts/alpha-invest/src/lib/plans.ts` — static `INVESTMENT_PLANS` plus `useInvestmentPlans()` (merges live Firestore `planOverrides/{planId}` on top) and `savePlanOverride()` for admin edits
+- `artifacts/alpha-invest/src/lib/notifications.ts` — `createNotification`, `useNotifications`, `markNotificationRead`/`markAllNotificationsRead` (Firestore `notifications` collection)
+- `artifacts/alpha-invest/src/lib/support.ts` — `submitContactMessage`, `useContactMessages`, `markContactMessageResolved` (Firestore `contactMessages` collection)
+- `artifacts/alpha-invest/src/lib/whatsapp.ts` — builds `WHATSAPP_LINK` from `VITE_WHATSAPP_NUMBER`; `WhatsAppButton` renders nothing if unset
+- `artifacts/alpha-invest/src/contexts/AuthContext.tsx` — `useAuth()`: signUp (takes an optional referral code), signIn, adminSignIn, signOutUser, updateUserProfile
 - `artifacts/api-server/src/routes/paystack.ts` — `/api/paystack/initialize`, `/verify`, `/webhook`
 - `artifacts/api-server/src/routes/investments.ts` — `/api/investments/run-accrual` (admin-only manual trigger)
-- `artifacts/api-server/src/lib/depositProcessing.ts` — the single idempotent function (`verifyAndCreditDeposit`) both `/verify` and the webhook call; also pays referral bonuses
-- `artifacts/api-server/src/lib/profitAccrual.ts` — the idempotent daily accrual job (cron-scheduled + manually triggerable), pays out profit and, at maturity, returns principal
-- Firestore collections: `users/{uid}` (profile, walletBalance, role, referralCode, referredBy, referralEarnings), `transactions/{id}` (uid, type, amount, method, status, reference, bankDetails, createdAt), `investments/{id}` (uid, planId, amount, dailyRatePercent, durationDays, accrualsPaid, totalEarned, status, startDate)
+- `artifacts/api-server/src/lib/depositProcessing.ts` — the single idempotent function (`verifyAndCreditDeposit`) both `/verify` and the webhook call; also pays referral bonuses and writes notifications
+- `artifacts/api-server/src/lib/profitAccrual.ts` — the idempotent daily accrual job (cron-scheduled + manually triggerable), pays out profit and, at maturity, returns principal; writes notifications
+- `artifacts/api-server/src/lib/notifications.ts` — server-side `notifyUser()`, only ever called for events that already happened
+- Firestore collections: `users/{uid}` (profile, walletBalance, role, referralCode, referredBy, referralEarnings), `transactions/{id}` (uid, type, amount, method, status, reference, bankDetails, createdAt), `investments/{id}` (uid, planId, amount, dailyRatePercent, durationDays, accrualsPaid, totalEarned, status, startDate), `notifications/{id}` (uid, kind, title, body, read, createdAt), `contactMessages/{id}` (name, email, subject, message, status, createdAt), `planOverrides/{planId}` (admin edits merged onto static plan catalog)
 
 ## Architecture decisions
 
@@ -45,6 +50,8 @@ A Naira-denominated fintech investment web app: visitors land on a marketing hom
 - Withdrawals debit the wallet immediately on request (reserving the funds) but require admin approval before being marked paid; rejecting one refunds the wallet. No payout API is wired up — the admin sends the money outside the app (bank transfer/Paystack dashboard) and then marks the request approved. This keeps the app from ever making an unsupervised payout.
 - Referral bonuses are only ever paid by the backend, only on a referred user's first Paystack-*verified* deposit — never fabricated or paid client-side.
 - Admin-only Firestore reads (e.g. the pending-withdrawals queue) rely on a Firestore security rule that checks the requester's own `users/{uid}.role`, not a backend call — see Gotchas for the rule to add.
+- Notifications are only ever written for events that already happened (deposit credited, withdrawal approved/rejected, profit accrued, investment matured, referral bonus) — written server-side via `firebase-admin` for verified backend events, or client-side only for admin actions the admin just took (withdrawal approve/reject). Never write a notification speculatively.
+- WhatsApp support is a click-to-chat `wa.me` link (`VITE_WHATSAPP_NUMBER`), not a custom chat backend — kept intentionally simple; the floating button hides itself if the number isn't configured.
 
 ## Product
 
@@ -57,7 +64,10 @@ A Naira-denominated fintech investment web app: visitors land on a marketing hom
 - Full transaction history (deposits, withdrawals, investments, profit, principal returns, referral bonuses)
 - Referral page: shareable code/link, count of referred signups, referral earnings
 - Editable profile (name, phone, address)
-- Admin dashboard: review and approve/reject pending withdrawals
+- In-app notification bell (real events only: deposits, withdrawals, profit, maturity, referral bonuses)
+- Public FAQ and Contact pages; Contact form is Firestore-backed (`contactMessages`), not just a mailto link
+- Floating WhatsApp click-to-chat button (hidden until `VITE_WHATSAPP_NUMBER` is set)
+- Admin dashboard: pending withdrawals (approve/reject), all deposits, all users (promote/demote admin), investment plan editor (rate/min/max/duration, doesn't retroactively affect locked-in investments), support/contact message inbox, manual "run accrual" trigger
 
 ## User preferences
 

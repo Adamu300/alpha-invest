@@ -59,9 +59,9 @@ export function Footer() {
         
         <div className="pt-8 border-t border-white/10 text-xs leading-relaxed max-w-5xl">
           <p className="mb-4">
-            Investing involves risk, including possible loss of principal. Past performance does not guarantee future results. 
-            Alpha Invest LLC is an SEC registered investment adviser. Information presented is for educational purposes only and 
-            does not intend to make an offer or solicitation for the sale or purchase of any specific securities, investments, or investment strategies.
+            Investing involves risk, including possible loss of principal. Past performance does not guarantee future results.
+            All plan rates and durations are disclosed upfront and locked in at the time you invest. Deposits and withdrawals are
+            processed in Nigerian Naira (₦) via Paystack.
           </p>
           <p>
             © {new Date().getFullYear()} Alpha Invest LLC. All rights reserved.
